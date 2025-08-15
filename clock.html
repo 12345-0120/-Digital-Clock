@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🕛Digital-Clock</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            background: radial-gradient(circle at bottom, #D98292, #000);
+            overflow: hidden;
+            font-family: 'Poppins', sans-serif;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgb(29, 28, 31);
+        }
+
+        .clock-container {
+            position: relative;
+            text-align: center;
+            z-index: 10;
+           
+        }
+       .clock-container:hover{
+            color: #fff;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+            transition: color 0.5s ease-in-out, text-shadow 0.5s ease-in-out;
+
+       }
+
+        .time {
+            font-size: 6rem;
+            font-weight: bold;
+            text-shadow: 0 0 20px rgba(223, 198, 198, 0.7);
+        }
+
+        .date {
+            font-size: 2.5rem;
+            margin-top: 0.5rem;
+            opacity: 0.85;
+        }
+
+     
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            filter: blur(8px);
+            mix-blend-mode: screen;
+        }
+
+        .star {
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%,
+                    79% 91%, 50% 70%, 21% 91%, 32% 57%,
+                    2% 35%, 39% 35%);
+        }
+
+        .diamond {
+            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+        }
+
+        .hexagon {
+            clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%,
+                    25% 95%, 0% 50%);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="clock-container">
+        <div class="time" id="time"></div>
+        <div class="date" id="date"></div>
+    </div>
+
+    <script>
+        
+        function updateClock() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const dateStr = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+            document.getElementById('time').textContent = timeStr;
+            document.getElementById('date').textContent = dateStr;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+
+        const shapes = ['circle', 'star', 'diamond', 'hexagon'];
+        const colors = ['#A68D6F', '#4EBFBF', '#20788C', '#A65B84', '#D96C9F', '#008F8C'];
+
+        function createShape() {
+            const shape = document.createElement('div');
+            const type = shapes[Math.floor(Math.random() * shapes.length)];
+            shape.classList.add('shape');
+            if (type !== 'circle') shape.classList.add(type);
+
+            const size = Math.random() * 20 + 10;
+            shape.style.width = size + 'px';
+            shape.style.height = size + 'px';
+            shape.style.background = colors[Math.floor(Math.random() * colors.length)];
+            shape.style.top = Math.random() * window.innerHeight + 'px';
+            shape.style.left = Math.random() * window.innerWidth + 'px';
+            shape.style.opacity = Math.random() * 0.8 + 0.2;
+
+            document.body.appendChild(shape);
+            return shape;
+        }
+
+        const shapeElements = [];
+        for (let i = 0; i < 50; i++) {
+            shapeElements.push(createShape());
+        }
+
+        
+        shapeElements.forEach(shape => {
+            gsap.to(shape, {
+                duration: Math.random() * 4 + 2,
+                x: 'random(-50, 50)',
+                y: 'random(-50, 50)',
+                repeat: -1,
+                yoyo: true,
+                ease: 'sine.inOut'
+            });
+        });
+
+        
+        let mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+        window.addEventListener('mousemove', e => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        });
+
+        gsap.ticker.add(() => {
+            shapeElements.forEach((shape, i) => {
+                const speed = (i % 5) + 1;
+                const rect = shape.getBoundingClientRect();
+                const dx = mouse.x - rect.x;
+                const dy = mouse.y - rect.y;
+                shape.style.transform = `translate(${dx / (100 / speed)}px, ${dy / (100 / speed)}px)`;
+            });
+        });
+    </script>
+
+</body>
+
+</html>
